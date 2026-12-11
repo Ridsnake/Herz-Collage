@@ -1,4 +1,4 @@
-# Herz-Wallpaper-Studio
+# Herzcollage-Wallpaper-Studio
 
 Ein kleines Tool, um eigene Fotos in eine 27-Felder-Herzcollage (12 große Querformat-Felder, 15 kleine Quadrate) für Desktop- (16:9) und Smartphone-Hintergründe (9:16) umzuwandeln.
 
