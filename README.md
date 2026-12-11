@@ -30,7 +30,7 @@ Deine privaten Fotos gehören dir – deshalb arbeitet dieses Tool **vollständi
 ## 📖 Schritt-für-Schritt-Anleitung
 
 ### Schritt 1: Tool öffnen
-Klicke auf den [Live-Link] (https://ridsnake.github.io/Herz-Collage/). Das Tool lädt sofort im Browser – es ist keine Registrierung nötig.
+Klicke auf den [Live-Link](https://ridsnake.github.io/Herz-Collage/). Das Tool lädt sofort im Browser – es ist keine Registrierung nötig.
 
 ### Schritt 2: Fotos hinzufügen
 * **Per Drag & Drop:** Markiere deine gewünschten Fotos auf dem PC und ziehe sie einfach direkt auf die Herz-Vorlage im Browser.
