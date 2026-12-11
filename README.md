@@ -15,9 +15,14 @@ Ein kleines Tool, um eigene Fotos in eine 27-Felder-Herzcollage (12 große Querf
 * **Format & Vorschau:** Export als PNG (verlustfrei) oder JPG (95 %) in Full HD, WQHD und 4K (16:9 sowie 9:16). Optionale Vorschau-Hilfslinien für die Windows-Taskleiste bzw. den Smartphone-Sperrbildschirm.
 * **Skalierbare Oberfläche (Desktop-App):** UI-Zoom von 80 % bis 150 %.
 
-## Datenschutz
+## Datenschutz & Sicherheit
 
 Beide Versionen arbeiten vollständig lokal auf dem eigenen Gerät. Es werden keine Fotos hochgeladen, gespeichert oder getrackt.
+
+* **VirusTotal-Scan:** [Analyse der Windows-App ansehen](https://www.virustotal.com/gui/file/ef60bffce305a8378168206a057ff90fdf2916f12469b571c614f2d3e458320b?nocache=1)
+* **SHA-256:** `ef60bffce305a8378168206a057ff90fdf2916f12469b571c614f2d3e458320b`
+
+*Hinweis zu Windows SmartScreen:* Da die `.exe` nicht kostenpflichtig signiert ist, kann Windows beim ersten Start eine Warnung anzeigen (*Weitere Informationen → Trotzdem ausführen*). Der komplette Quellcode ist im Repository einsehbar.
 
 ## Technik
 
@@ -27,6 +32,4 @@ Beide Versionen arbeiten vollständig lokal auf dem eigenen Gerät. Es werden ke
 ## Lizenz
 
 Veröffentlicht unter der **GNU-Lizenz** – siehe [LICENSE](LICENSE).
-```[cite: 17]
-
-Sobald du dein finales Release erstellt hast, kannst du unter den Download-Link einfach noch deinen VirusTotal-Link und die SHA-256-Prüfsumme setzen.
+```[cite: 12]
