@@ -2,7 +2,7 @@
 
 Ein kostenloses, interaktives Browser-Tool, mit dem du deine eigenen Fotos in wenigen Minuten in eine präzise **27-Felder-Herzcollage im 16:9-Format** für deinen Desktop-Hintergrund verwandelst – komplett ohne Installation, Anmeldung oder Wasserzeichen.
 
-👉 **[Jetzt direkt im Browser starten](https://ridsnake.github.io/Herz-Collage/)**
+👉 **[Jetzt direkt im Browser starten](https://ridsnake.github.io/Herz-Collage/index.html)**
 
 ---
 
@@ -31,7 +31,7 @@ Deine privaten Fotos gehören dir – deshalb arbeitet dieses Tool **vollständi
 ## 📖 Schritt-für-Schritt-Anleitung
 
 ### Schritt 1: Tool öffnen
-Klicke auf den [Live-Link](https://ridsnake.github.io/Herz-Collage/). Das Tool lädt sofort im Browser – es ist keine Registrierung nötig.
+Klicke auf den [Live-Link](https://ridsnake.github.io/Herz-Collage/index.html). Das Tool lädt sofort im Browser – es ist keine Registrierung nötig.
 
 ### Schritt 2: Fotos hinzufügen
 * **Per Drag & Drop:** Markiere deine gewünschten Fotos auf dem PC und ziehe sie einfach direkt auf die Herz-Vorlage im Browser.
