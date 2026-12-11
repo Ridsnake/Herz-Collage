@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herz-Wallpaper-Studio | 27-Felder Collage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#09090b',
+                            900: '#121216',
+                            800: '#1c1c22',
+                            700: '#2a2a33',
+                            600: '#3f3f4d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Benutzerdefinierte Scrollbars für das dunkle Studio-Design */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121216;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a33;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f4d;
+        }
+
+        /* Schickere Range-Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #2a2a33;
+            height: 5px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f43f5e;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Schachbrett-Muster für Canvas-Hintergrundbereich */
+        .canvas-backdrop {
+            background-color: #0b0b0e;
+            background-image: radial-gradient(#1f1f27 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-studio-950 text-zinc-100 font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Versteckte Datei-Inputs -->
+    <input type="file" id="multiFileInput" multiple accept="image/*" class="hidden">
+    <input type="file" id="singleFileInput" accept="image/*" class="hidden">
+    <input type="file" id="bgFileInput" accept="image/*" class="hidden">
+
+    <!-- Topbar -->
+    <header class="h-14 bg-studio-900 border-b border-studio-700/80 px-4 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center shadow-lg shadow-rose-900/30">
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm font-semibold tracking-tight text-white leading-tight">Herz-Wallpaper-Studio</h1>
+                <p class="text-[11px] text-zinc-400 leading-tight">27-Felder Collage • 100% lokal im Browser</p>
+            </div>
+        </div>
+
+        <!-- Status-Zähler in der Mitte -->
+        <div class="hidden sm:flex items-center gap-3 bg-studio-800/80 border border-studio-700 px-3.5 py-1.5 rounded-full">
+            <div class="flex items-center gap-2">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-xs font-medium text-zinc-200"><span id="filledCount">0</span> / 27 Felder belegt</span>
+            </div>
+            <div class="h-3.5 w-px bg-studio-600"></div>
+            <span id="resBadge" class="text-[11px] text-zinc-400 font-mono">3840 × 2160</span>
+        </div>
+
+        <!-- Hauptaktionen rechts -->
+        <div class="flex items-center gap-2">
+            <button id="btnTopUpload" class="flex items-center gap-1.5 bg-studio-800 hover:bg-studio-700 text-zinc-100 border border-studio-600 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+                <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <span class="hidden md:inline">Fotos laden</span>
+            </button>
+            <button id="btnExportPNG" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-lg shadow-rose-900/30 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>PNG speichern</span>
+            </button>
+            <button id="btnExportJPG" class="hidden sm:flex items-center gap-1.5 bg-studio-800 hover:bg-studio-700 text-zinc-200 border border-studio-600 px-3 py-1.5 rounded-lg text-xs font-medium transition" title="Als JPG (95% Qualität) speichern">
+                <span>JPG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hauptbereich: Arbeitsfläche + Seitenleiste -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- Linker/Mittlerer Bereich: Interaktive Canvas-Vorschau -->
+        <main id="workspace" class="flex-1 canvas-backdrop relative flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+            
+            <!-- Hinweis-Banner für Tauschen-Modus -->
+            <div id="swapBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-rose-600 text-white px-4 py-2 rounded-full shadow-xl flex items-center gap-3 text-xs font-medium animate-pulse">
+                <span>Tauschen-Modus aktiv: Klicke auf das Ziel-Feld, um es mit Feld #<span id="swapSourceNum"></span> zu tauschen.</span>
+                <button id="btnCancelSwap" class="bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-[11px]">Abbrechen</button>
+            </div>
+
+            <!-- Drag & Drop Overlay -->
+            <div id="dropOverlay" class="hidden absolute inset-3 z-40 bg-rose-950/80 backdrop-blur-sm border-2 border-dashed border-rose-400 rounded-2xl flex flex-col items-center justify-center pointer-events-none">
+                <svg class="w-14 h-14 text-rose-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+                </svg>
+                <p class="text-lg font-semibold text-white">Fotos hier ablegen</p>
+                <p class="text-xs text-rose-200 mt-1">Werden automatisch intelligent auf die freien Felder verteilt</p>
+            </div>
+
+            <!-- Canvas-Container -->
+            <div id="canvasWrapper" class="relative w-full h-full flex items-center justify-center">
+                <canvas id="previewCanvas" class="rounded-lg shadow-2xl shadow-black/80 ring-1 ring-white/10 cursor-pointer touch-none"></canvas>
+            </div>
+
+            <!-- Kurzhilfe unten -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-400">
+                <span><strong class="text-zinc-300">Klick:</strong> Feld wählen</span>
+                <span>•</span>
+                <span><strong class="text-zinc-300">Ziehen:</strong> Ausschnitt verschieben</span>
+                <span>•</span>
+                <span><strong class="text-zinc-300">Mausrad:</strong> Zoomen</span>
+                <span>•</span>
+                <span><strong class="text-zinc-300">Doppelklick:</strong> Foto austauschen</span>
+            </div>
+        </main>
+
+        <!-- Rechte Seitenleiste: Werkzeuge & Einstellungen -->
+        <aside class="w-full lg:w-[340px] xl:w-[360px] bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 flex flex-col shrink-0 h-[42vh] lg:h-auto overflow-hidden">
+            
+            <!-- Tabs für aufgeräumte Bedienung -->
+            <div class="grid grid-cols-3 border-b border-studio-700/80 bg-studio-950/40 shrink-0 text-xs font-medium">
+                <button data-tab="photos" class="tab-btn py-2.5 text-center border-b-2 border-rose-500 text-white transition">Fotos & Feld</button>
+                <button data-tab="design" class="tab-btn py-2.5 text-center border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition">Hintergrund</button>
+                <button data-tab="layout" class="tab-btn py-2.5 text-center border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition">Layout & Export</button>
+            </div>
+
+            <!-- Scrollbarer Tab-Inhalt -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+                <!-- TAB 1: FOTOS & AUSGEWÄHLTES FELD -->
+                <div id="tab-photos" class="tab-panel space-y-5">
+                    
+                    <!-- Massen-Aktionen -->
+                    <section class="space-y-2.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Foto-Verwaltung</h2>
+                        <button id="btnBulkUpload" class="w-full py-2.5 px-3 bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Mehrere Fotos laden (oder reinziehen)
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnAutoFill" class="py-2 px-2.5 bg-studio-800 hover:bg-studio-700 border border-studio-700 rounded-lg text-[11px] font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition" title="Füllt leere Felder intelligent mit bereits geladenen Fotos auf">
+                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                                </svg>
+                                Leere auffüllen
+                            </button>
+                            <button id="btnShuffle" class="py-2 px-2.5 bg-studio-800 hover:bg-studio-700 border border-studio-700 rounded-lg text-[11px] font-medium text-zinc-200 flex items-center justify-center gap-1.5 transition" title="Mischt alle geladenen Fotos zufällig neu">
+                                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                Zufällig mischen
+                            </button>
+                        </div>
+                    </section>
+
+                    <hr class="border-studio-800">
+
+                    <!-- Ausgewähltes Feld -->
+                    <section class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Ausgewähltes Feld</h2>
+                            <span id="selectedBadge" class="text-[11px] font-mono bg-studio-800 text-zinc-400 px-2 py-0.5 rounded">Keins gewählt</span>
+                        </div>
+
+                        <!-- Platzhalter wenn kein Feld gewählt -->
+                        <div id="noSelectionHint" class="bg-studio-800/50 border border-studio-700/60 rounded-xl p-4 text-center">
+                            <p class="text-xs text-zinc-400">Klicke links auf eine der 27 Kacheln im Herzen, um Zoom, Ausschnitt, Drehung oder das Foto anzupassen.</p>
+                        </div>
+
+                        <!-- Werkzeuge für das ausgewählte Feld -->
+                        <div id="tileControls" class="hidden space-y-3.5 bg-studio-800/50 border border-studio-700/80 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="tileFileName" class="text-zinc-300 truncate max-w-[180px] font-medium">Leer</span>
+                                <span id="tileTypeLabel" class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-studio-700 text-zinc-300">Groß</span>
+                            </div>
+
+                            <!-- Zoom-Regler -->
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <label for="tileZoom" class="text-zinc-400">Zoom</label>
+                                    <span id="tileZoomVal" class="font-mono text-zinc-200">1.00×</span>
+                                </div>
+                                <input type="range" id="tileZoom" min="1" max="3.5" step="0.02" value="1" class="w-full">
+                            </div>
+
+                            <!-- Aktions-Buttons für das Feld -->
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button id="btnTileReplace" class="py-1.5 px-2 bg-studio-700 hover:bg-studio-600 rounded-lg text-xs text-zinc-100 font-medium transition">Foto wählen</button>
+                                <button id="btnTileSwap" class="py-1.5 px-2 bg-studio-700 hover:bg-studio-600 rounded-lg text-xs text-zinc-100 font-medium transition">Mit Feld tauschen</button>
+                                <button id="btnTileRotate" class="py-1.5 px-2 bg-studio-800 hover:bg-studio-700 border border-studio-600 rounded-lg text-xs text-zinc-200 transition">90° drehen</button>
+                                <button id="btnTileReset" class="py-1.5 px-2 bg-studio-800 hover:bg-studio-700 border border-studio-600 rounded-lg text-xs text-zinc-200 transition">Ausschnitt Reset</button>
+                            </div>
+                            <button id="btnTileClear" class="w-full py-1.5 px-2 bg-red-950/40 hover:bg-red-900/50 border border-red-900/50 text-red-300 rounded-lg text-xs transition">Feld leeren</button>
+                        </div>
+                    </section>
+
+                    <hr class="border-studio-800">
+
+                    <!-- Alles zurücksetzen -->
+                    <button id="btnClearAll" class="w-full py-2 text-xs text-zinc-500 hover:text-red-400 transition">Alle 27 Felder leeren</button>
+                </div>
+
+                <!-- TAB 2: HINTERGRUND & RAHMEN -->
+                <div id="tab-design" class="tab-panel hidden space-y-5">
+                    
+                    <!-- Farb-Presets -->
+                    <section class="space-y-2.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Hintergrund-Presets</h2>
+                        <div class="grid grid-cols-5 gap-2" id="bgPresets">
+                            <button data-inner="#7a0720" data-outer="#420210" class="preset-swatch group flex flex-col items-center gap-1" title="Weinrot (Vorlage)">
+                                <span class="w-full aspect-square rounded-lg ring-2 ring-rose-500 shadow-inner" style="background: radial-gradient(circle, #7a0720, #420210);"></span>
+                                <span class="text-[10px] text-zinc-300">Weinrot</span>
+                            </button>
+                            <button data-inner="#0f0f12" data-outer="#050507" class="preset-swatch group flex flex-col items-center gap-1" title="Tiefschwarz / OLED">
+                                <span class="w-full aspect-square rounded-lg ring-1 ring-studio-600 shadow-inner" style="background: radial-gradient(circle, #0f0f12, #050507);"></span>
+                                <span class="text-[10px] text-zinc-400">OLED</span>
+                            </button>
+                            <button data-inner="#26282e" data-outer="#141519" class="preset-swatch group flex flex-col items-center gap-1" title="Anthrazit">
+                                <span class="w-full aspect-square rounded-lg ring-1 ring-studio-600 shadow-inner" style="background: radial-gradient(circle, #26282e, #141519);"></span>
+                                <span class="text-[10px] text-zinc-400">Anthrazit</span>
+                            </button>
+                            <button data-inner="#111c33" data-outer="#070c17" class="preset-swatch group flex flex-col items-center gap-1" title="Mitternachtsblau">
+                                <span class="w-full aspect-square rounded-lg ring-1 ring-studio-600 shadow-inner" style="background: radial-gradient(circle, #111c33, #070c17);"></span>
+                                <span class="text-[10px] text-zinc-400">Nacht</span>
+                            </button>
+                            <button data-inner="#5c1a2e" data-outer="#2b0b16" class="preset-swatch group flex flex-col items-center gap-1" title="Warmes Rosé">
+                                <span class="w-full aspect-square rounded-lg ring-1 ring-studio-600 shadow-inner" style="background: radial-gradient(circle, #5c1a2e, #2b0b16);"></span>
+                                <span class="text-[10px] text-zinc-400">Rosé</span>
+                            </button>
+                        </div>
+
+                        <!-- Eigene Farben -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <label class="flex items-center justify-between bg-studio-800 px-2.5 py-1.5 rounded-lg border border-studio-700 cursor-pointer">
+                                <span class="text-xs text-zinc-300">Innen</span>
+                                <input type="color" id="bgColorInner" value="#7a0720" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between bg-studio-800 px-2.5 py-1.5 rounded-lg border border-studio-700 cursor-pointer">
+                                <span class="text-xs text-zinc-300">Außen</span>
+                                <input type="color" id="bgColorOuter" value="#420210" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                            </label>
+                        </div>
+                    </section>
+
+                    <!-- Herz-Punktmuster -->
+                    <section class="space-y-2.5 bg-studio-800/40 p-3 rounded-xl border border-studio-700/60">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-zinc-200">Herz-Punktmuster (Vorlage)</span>
+                            <input type="checkbox" id="bgPatternEnabled" checked class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                        </label>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Muster-Deckkraft</span>
+                                <span id="bgPatternOpacityVal" class="font-mono text-zinc-300">18%</span>
+                            </div>
+                            <input type="range" id="bgPatternOpacity" min="0" max="50" step="1" value="18" class="w-full">
+                        </div>
+                    </section>
+
+                    <!-- Eigenes Hintergrundbild -->
+                    <section class="space-y-2.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Eigenes Hintergrundbild</h2>
+                        <div class="flex gap-2">
+                            <button id="btnUploadBg" class="flex-1 py-2 px-3 bg-studio-800 hover:bg-studio-700 border border-studio-700 rounded-lg text-xs font-medium text-zinc-200 transition">Bild wählen</button>
+                            <button id="btnRemoveBg" class="hidden py-2 px-3 bg-red-950/40 hover:bg-red-900/50 border border-red-900/50 text-red-300 rounded-lg text-xs transition">Entfernen</button>
+                        </div>
+                        <div id="bgImageControls" class="hidden space-y-2.5 pt-1">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]">
+                                    <span class="text-zinc-400">Weichzeichner (Blur)</span>
+                                    <span id="bgBlurVal" class="font-mono text-zinc-300">12 px</span>
+                                </div>
+                                <input type="range" id="bgBlur" min="0" max="40" step="1" value="12" class="w-full">
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]">
+                                    <span class="text-zinc-400">Abdunklung</span>
+                                    <span id="bgDarkenVal" class="font-mono text-zinc-300">40%</span>
+                                </div>
+                                <input type="range" id="bgDarken" min="0" max="85" step="1" value="40" class="w-full">
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="border-studio-800">
+
+                    <!-- Rahmen & Schatten -->
+                    <section class="space-y-3">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Rahmen & Schatten</h2>
+                        <label class="flex items-center justify-between bg-studio-800 px-3 py-1.5 rounded-lg border border-studio-700 cursor-pointer">
+                            <span class="text-xs text-zinc-300">Rahmenfarbe</span>
+                            <input type="color" id="frameColor" value="#ffffff" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                        </label>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Rahmenstärke</span>
+                                <span id="frameWidthVal" class="font-mono text-zinc-300">4 px</span>
+                            </div>
+                            <input type="range" id="frameWidth" min="0" max="10" step="0.5" value="4" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Schlagschatten</span>
+                                <span id="shadowStrengthVal" class="font-mono text-zinc-300">45%</span>
+                            </div>
+                            <input type="range" id="shadowStrength" min="0" max="100" step="5" value="45" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Eckenradius</span>
+                                <span id="borderRadiusVal" class="font-mono text-zinc-300">2 px</span>
+                            </div>
+                            <input type="range" id="borderRadius" min="0" max="16" step="1" value="2" class="w-full">
+                        </div>
+                    </section>
+                </div>
+
+                <!-- TAB 3: LAYOUT, AUFLÖSUNG & EXPORT -->
+                <div id="tab-layout" class="tab-panel hidden space-y-5">
+                    
+                    <!-- Zielauflösung -->
+                    <section class="space-y-2">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Monitor-Auflösung</h2>
+                        <select id="resolutionSelect" class="w-full bg-studio-800 border border-studio-700 text-zinc-100 text-xs rounded-lg px-3 py-2.5 focus:outline-none focus:border-rose-500">
+                            <option value="3840x2160" selected>3840 × 2160 (4K UHD • 16:9)</option>
+                            <option value="2560x1440">2560 × 1440 (WQHD • 16:9)</option>
+                            <option value="1920x1080">1920 × 1080 (Full HD • 16:9)</option>
+                            <option value="3440x1440">3440 × 1440 (Ultrawide • 21:9)</option>
+                        </select>
+                    </section>
+
+                    <!-- Position & Größe -->
+                    <section class="space-y-3">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Position & Größe</h2>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Herz-Größe</span>
+                                <span id="heartScaleVal" class="font-mono text-zinc-300">82%</span>
+                            </div>
+                            <input type="range" id="heartScale" min="50" max="92" step="1" value="82" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-zinc-400">Vertikale Position</span>
+                                <span id="verticalOffsetVal" class="font-mono text-zinc-300">-2%</span>
+                            </div>
+                            <input type="range" id="verticalOffset" min="-10" max="10" step="0.5" value="-2" class="w-full">
+                            <p class="text-[10px] text-zinc-500">Leicht negativ (-2%) lässt Platz für die Windows-Taskleiste.</p>
+                        </div>
+                    </section>
+
+                    <!-- Desktop-Hilfslinien -->
+                    <section class="bg-studio-800/40 p-3 rounded-xl border border-studio-700/60">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <span class="text-xs font-medium text-zinc-200 block">Taskleiste & Icon-Zone anzeigen</span>
+                                <span class="text-[10px] text-zinc-400">Nur Vorschau – wird nicht mit exportiert</span>
+                            </div>
+                            <input type="checkbox" id="showDesktopGuides" class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                        </label>
+                    </section>
+
+                    <hr class="border-studio-800">
+
+                    <!-- Export-Bereich -->
+                    <section class="space-y-2.5">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Wallpaper exportieren</h2>
+                        <button id="btnExportPNGSide" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-rose-900/30 transition">
+                            Als PNG speichern (Verlustfrei)
+                        </button>
+                        <button id="btnExportJPGSide" class="w-full py-2.5 px-4 bg-studio-800 hover:bg-studio-700 border border-studio-600 text-zinc-200 rounded-xl text-xs font-medium transition">
+                            Als JPG speichern (95% Qualität)
+                        </button>
+                    </section>
+                </div>
+
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal für Warnung bei leeren Feldern vor Export -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-white">Noch nicht alle Felder belegt</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Es sind aktuell noch <strong id="modalEmptyCount" class="text-zinc-200"></strong> von 27 Feldern leer. Möchtest du sie automatisch mit deinen vorhandenen Fotos auffüllen oder trotzdem exportieren?</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-1">
+                <button id="modalBtnAutoFill" class="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition">Erst automatisch auffüllen</button>
+                <button id="modalBtnExportAnyway" class="w-full py-2 bg-studio-800 hover:bg-studio-700 text-zinc-200 rounded-lg text-xs font-medium transition">Trotzdem exportieren</button>
+                <button id="modalBtnCancel" class="w-full py-1.5 text-zinc-400 hover:text-zinc-200 text-xs transition">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-studio-800 border border-studio-600 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-3">
+        <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastMsg">Gespeichert</span>
+    </div>
+
+    <script>
+        /**
+         * HERZ-WALLPAPER-STUDIO
+         * Exakte 27-Felder-Herz-Geometrie (11.0 × 9.8 Einheiten)
+         */
+        const GRID_W = 11.0;
+        const GRID_H = 9.8;
+
+        const TILE_LAYOUT = [
+            // Reihe 1 (Obere Herzbögen, 6 Felder)
+            { id: 1,  x: 0.5, y: 0.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 2,  x: 1.5, y: 0.0, w: 2.0, h: 1.8, isLarge: true  },
+            { id: 3,  x: 3.5, y: 0.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 4,  x: 6.5, y: 0.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 5,  x: 7.5, y: 0.0, w: 2.0, h: 1.8, isLarge: true  },
+            { id: 6,  x: 9.5, y: 0.8, w: 1.0, h: 1.0, isLarge: false },
+            // Reihe 2 (Oberer Mittelteil, 5 Felder)
+            { id: 7,  x: 0.0, y: 1.8, w: 3.0, h: 2.0, isLarge: true  },
+            { id: 8,  x: 3.0, y: 1.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 9,  x: 5.0, y: 2.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 10, x: 6.0, y: 1.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 11, x: 8.0, y: 1.8, w: 3.0, h: 2.0, isLarge: true  },
+            // Reihe 3 (Unterer Mittelteil, 8 Felder)
+            { id: 12, x: 0.0, y: 3.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 13, x: 1.0, y: 3.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 14, x: 3.0, y: 3.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 15, x: 5.0, y: 3.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 16, x: 5.0, y: 4.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 17, x: 6.0, y: 3.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 18, x: 8.0, y: 3.8, w: 2.0, h: 2.0, isLarge: true  },
+            { id: 19, x: 10.0,y: 3.8, w: 1.0, h: 1.0, isLarge: false },
+            // Reihe 4 (Untere Reihe, 4 Felder)
+            { id: 20, x: 2.0, y: 5.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 21, x: 3.0, y: 5.8, w: 2.5, h: 2.0, isLarge: true  },
+            { id: 22, x: 5.5, y: 5.8, w: 2.5, h: 2.0, isLarge: true  },
+            { id: 23, x: 8.0, y: 5.8, w: 1.0, h: 1.0, isLarge: false },
+            // Reihe 5 (3 kleine Felder, 3 Felder)
+            { id: 24, x: 4.0, y: 7.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 25, x: 5.0, y: 7.8, w: 1.0, h: 1.0, isLarge: false },
+            { id: 26, x: 6.0, y: 7.8, w: 1.0, h: 1.0, isLarge: false },
+            // Reihe 6 (Herzspitze, 1 Feld)
+            { id: 27, x: 5.0, y: 8.8, w: 1.0, h: 1.0, isLarge: false }
+        ];
+
+        // Zustand der Anwendung
+        const state = {
+            tiles: TILE_LAYOUT.map(t => ({
+                ...t,
+                img: null,
+                imgId: null,      // Zur Erkennung von Duplikaten bei Nachbarn
+                fileName: '',
+                zoom: 1.0,
+                panX: 0,          // Normiert: -1 bis +1
+                panY: 0,          // Normiert: -1 bis +1
+                rotation: 0       // 0, 90, 180, 270
+            })),
+            selectedIndex: -1,
+            hoveredIndex: -1,
+            swapMode: false,
+            pendingExportFormat: 'png',
+
+            // Design- & Layout-Einstellungen
+            targetW: 3840,
+            targetH: 2160,
+            heartScale: 0.82,
+            verticalOffset: -0.02,
+
+            bgColorInner: '#7a0720',
+            bgColorOuter: '#420210',
+            bgPatternEnabled: true,
+            bgPatternOpacity: 0.18,
+            bgImage: null,
+            bgBlur: 12,
+            bgDarken: 0.40,
+
+            frameColor: '#ffffff',
+            frameWidth: 4,        // Bezogen auf 1080p-Referenz, skaliert proportional
+            shadowStrength: 0.45,
+            borderRadius: 2,
+            showDesktopGuides: false
+        };
+
+        // DOM-Referenzen
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const multiFileInput = document.getElementById('multiFileInput');
+        const singleFileInput = document.getElementById('singleFileInput');
+        const bgFileInput = document.getElementById('bgFileInput');
+
+        // Interaktions-Variablen für Panning
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragInitialPanX = 0;
+        let dragInitialPanY = 0;
+        let nextImgUid = 1;
+
+        // =========================================================================
+        // 1. GEOMETRIE & HILFSFUNKTIONEN
+        // =========================================================================
+
+        /** Berechnet Skalierung und Position des Herz-Rasters für gegebene Canvas-Maße */
+        function getGridMetrics(w, h) {
+            let s = (h * state.heartScale) / GRID_H;
+            if (s * GRID_W > w * 0.94) {
+                s = (w * 0.94) / GRID_W;
+            }
+            const totalW = GRID_W * s;
+            const totalH = GRID_H * s;
+            const offsetX = (w - totalW) / 2;
+            const offsetY = (h - totalH) / 2 + (h * state.verticalOffset);
+            return { s, offsetX, offsetY, totalW, totalH };
+        }
+
+        /** Gibt das Pixel-Rechteck einer Kachel auf dem Canvas zurück */
+        function getTileRect(tile, metrics) {
+            return {
+                x: metrics.offsetX + tile.x * metrics.s,
+                y: metrics.offsetY + tile.y * metrics.s,
+                w: tile.w * metrics.s,
+                h: tile.h * metrics.s
+            };
+        }
+
+        /** Berechnet Cover-Fit-Parameter und maximale Pan-Verschiebung für eine Kachel */
+        function getImageDrawMetrics(tile, rect) {
+            const img = tile.img;
+            const isRotated = (tile.rotation % 180 !== 0);
+            const effW = isRotated ? img.naturalHeight : img.naturalWidth;
+            const effH = isRotated ? img.naturalWidth : img.naturalHeight;
+
+            const baseScale = Math.max(rect.w / effW, rect.h / effH);
+            const scale = baseScale * tile.zoom;
+            const drawW = effW * scale;
+            const drawH = effH * scale;
+
+            const maxOffsetX = Math.max(0, (drawW - rect.w) / 2);
+            const maxOffsetY = Math.max(0, (drawH - rect.h) / 2);
+
+            return { effW, effH, scale, drawW, drawH, maxOffsetX, maxOffsetY };
+        }
+
+        /** Prüft ob zwei Kacheln direkt benachbart sind (für intelligentes Auffüllen) */
+        function areNeighbors(a, b) {
+            const eps = 0.05;
+            const xOverlap = (a.x < b.x + b.w - eps) && (a.x + a.w > b.x + eps);
+            const yOverlap = (a.y < b.y + b.h - eps) && (a.y + a.h > b.y + eps);
+            const xTouch = Math.abs((a.x + a.w) - b.x) < eps || Math.abs((b.x + b.w) - a.x) < eps;
+            const yTouch = Math.abs((a.y + a.h) - b.y) < eps || Math.abs((b.y + b.h) - a.y) < eps;
+            return (xOverlap && yTouch) || (yOverlap && xTouch);
+        }
+
+        /** Hilfsfunktion für abgerundete Rechtecke auf Canvas */
+        function roundedRectPath(c, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            c.beginPath();
+            c.moveTo(x + radius, y);
+            c.arcTo(x + w, y, x + w, y + h, radius);
+            c.arcTo(x + w, y + h, x, y + h, radius);
+            c.arcTo(x, y + h, x, y, radius);
+            c.arcTo(x, y, x + w, y, radius);
+            c.closePath();
+        }
+
+        /** Zeichnet ein kleines Herz-Symbol (für das Hintergrundmuster) */
+        function drawMiniHeart(c, cx, cy, size) {
+            c.beginPath();
+            const topCurveHeight = size * 0.3;
+            c.moveTo(cx, cy + topCurveHeight);
+            c.bezierCurveTo(cx, cy, cx - size / 2, cy, cx - size / 2, cy + topCurveHeight);
+            c.bezierCurveTo(cx - size / 2, cy + (size + topCurveHeight) / 2, cx, cy + (size + topCurveHeight) / 1.4, cx, cy + size);
+            c.bezierCurveTo(cx, cy + (size + topCurveHeight) / 1.4, cx + size / 2, cy + (size + topCurveHeight) / 2, cx + size / 2, cy + topCurveHeight);
+            c.bezierCurveTo(cx + size / 2, cy, cx, cy, cx, cy + topCurveHeight);
+            c.closePath();
+            c.fill();
+        }
+
+        // =========================================================================
+        // 2. RENDER-ENGINE (Vorschau & 4K-Export)
+        // =========================================================================
+
+        function renderCollage(targetCtx, w, h, isExport = false) {
+            targetCtx.save();
+            targetCtx.imageSmoothingEnabled = true;
+            targetCtx.imageSmoothingQuality = 'high';
+
+            // Skalierungsfaktor relativ zu 1080p-Höhe
+            const resScale = h / 1080;
+
+            // 1. Hintergrund zeichnen (Radialer Verlauf)
+            const grad = targetCtx.createRadialGradient(w * 0.5, h * 0.48, h * 0.05, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+            grad.addColorStop(0, state.bgColorInner);
+            grad.addColorStop(1, state.bgColorOuter);
+            targetCtx.fillStyle = grad;
+            targetCtx.fillRect(0, 0, w, h);
+
+            // 2. Optionales eigenes Hintergrundbild
+            if (state.bgImage) {
+                targetCtx.save();
+                const bgRatio = Math.max(w / state.bgImage.naturalWidth, h / state.bgImage.naturalHeight);
+                const bw = state.bgImage.naturalWidth * bgRatio;
+                const bh = state.bgImage.naturalHeight * bgRatio;
+                const blurPx = state.bgBlur * resScale;
+                if (blurPx > 0) {
+                    targetCtx.filter = `blur(${blurPx}px)`;
+                }
+                // Etwas größer zeichnen, damit Blur keine dunklen Kanten erzeugt
+                const pad = blurPx * 2;
+                targetCtx.drawImage(state.bgImage, (w - bw) / 2 - pad, (h - bh) / 2 - pad, bw + pad * 2, bh + pad * 2);
+                targetCtx.restore();
+
+                if (state.bgDarken > 0) {
+                    targetCtx.fillStyle = `rgba(0, 0, 0, ${state.bgDarken})`;
+                    targetCtx.fillRect(0, 0, w, h);
+                }
+            }
+
+            // 3. Dezentes Herz-Punktmuster (wie in der Vorlage)
+            if (state.bgPatternEnabled && state.bgPatternOpacity > 0) {
+                targetCtx.save();
+                const spacing = 36 * resScale;
+                const heartSize = 11 * resScale;
+                const cols = Math.ceil(w / spacing) + 1;
+                const rows = Math.ceil(h / spacing) + 1;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const px = c * spacing;
+                        const py = r * spacing;
+                        // Abstand zur Mitte (elliptisch) berechnen, damit es zur Mitte sanft ausblendet
+                        const nx = (px - w / 2) / (w * 0.5);
+                        const ny = (py - h / 2) / (h * 0.5);
+                        const dist = Math.sqrt(nx * nx * 0.85 + ny * ny);
+
+                        // Sichtbar vor allem in den äußeren Bereichen, sanft ausgeblendet in der Mitte
+                        let alphaFactor = Math.max(0, Math.min(1, (dist - 0.35) * 1.4));
+                        if (alphaFactor <= 0.02) continue;
+
+                        targetCtx.fillStyle = `rgba(255, 160, 185, ${state.bgPatternOpacity * alphaFactor})`;
+                        drawMiniHeart(targetCtx, px, py - heartSize / 2, heartSize);
+                    }
+                }
+                targetCtx.restore();
+            }
+
+            // 4. Alle 27 Kacheln zeichnen
+            const metrics = getGridMetrics(w, h);
+            const borderPx = state.frameWidth * resScale;
+            const radiusPx = state.borderRadius * resScale;
+
+            // Erst Schatten für alle Kacheln zeichnen (damit sie sauber zusammenhängen)
+            if (state.shadowStrength > 0) {
+                targetCtx.save();
+                targetCtx.shadowColor = `rgba(0, 0, 0, ${state.shadowStrength * 0.85})`;
+                targetCtx.shadowBlur = 24 * resScale;
+                targetCtx.shadowOffsetX = 0;
+                targetCtx.shadowOffsetY = 8 * resScale;
+                targetCtx.fillStyle = state.frameColor;
+
+                for (const tile of state.tiles) {
+                    const rect = getTileRect(tile, metrics);
+                    roundedRectPath(targetCtx, rect.x, rect.y, rect.w, rect.h, radiusPx);
+                    targetCtx.fill();
+                }
+                targetCtx.restore();
+            }
+
+            // Dann Kachel-Inhalte + Rahmen zeichnen
+            state.tiles.forEach((tile, idx) => {
+                const rect = getTileRect(tile, metrics);
+                const innerX = rect.x + borderPx / 2;
+                const innerY = rect.y + borderPx / 2;
+                const innerW = Math.max(1, rect.w - borderPx);
+                const innerH = Math.max(1, rect.h - borderPx);
+
+                targetCtx.save();
+                roundedRectPath(targetCtx, innerX, innerY, innerW, innerH, Math.max(0, radiusPx - borderPx / 2));
+                targetCtx.clip();
+
+                if (tile.img) {
+                    const dm = getImageDrawMetrics(tile, { x: innerX, y: innerY, w: innerW, h: innerH });
+                    const cx = innerX + innerW / 2 + tile.panX * dm.maxOffsetX;
+                    const cy = innerY + innerH / 2 + tile.panY * dm.maxOffsetY;
+
+                    targetCtx.save();
+                    targetCtx.translate(cx, cy);
+                    if (tile.rotation !== 0) {
+                        targetCtx.rotate((tile.rotation * Math.PI) / 180);
+                    }
+                    const rawW = tile.img.naturalWidth * dm.scale;
+                    const rawH = tile.img.naturalHeight * dm.scale;
+                    targetCtx.drawImage(tile.img, -rawW / 2, -rawH / 2, rawW, rawH);
+                    targetCtx.restore();
+                } else {
+                    // Leeres Feld
+                    targetCtx.fillStyle = isExport ? 'rgba(255, 255, 255, 0.08)' : 'rgba(22, 22, 28, 0.72)';
+                    targetCtx.fillRect(innerX, innerY, innerW, innerH);
+
+                    if (!isExport) {
+                        // Dezente Nummerierung + Foto-Icon
+                        const fontSize = Math.max(10, Math.min(innerW, innerH) * 0.24);
+                        targetCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                        targetCtx.font = `600 ${fontSize}px Inter, sans-serif`;
+                        targetCtx.textAlign = 'center';
+                        targetCtx.textBaseline = 'middle';
+                        targetCtx.fillText(String(tile.id), innerX + innerW / 2, innerY + innerH / 2);
+                    }
+                }
+                targetCtx.restore();
+
+                // Rahmen zeichnen
+                if (borderPx > 0) {
+                    targetCtx.save();
+                    roundedRectPath(targetCtx, rect.x + borderPx / 2, rect.y + borderPx / 2, rect.w - borderPx, rect.h - borderPx, radiusPx);
+                    targetCtx.strokeStyle = state.frameColor;
+                    targetCtx.lineWidth = borderPx;
+                    targetCtx.stroke();
+                    targetCtx.restore();
+                }
+
+                // Hover- & Auswahl-Hervorhebung (nur in der Vorschau)
+                if (!isExport) {
+                    if (idx === state.hoveredIndex && idx !== state.selectedIndex) {
+                        targetCtx.save();
+                        roundedRectPath(targetCtx, rect.x, rect.y, rect.w, rect.h, radiusPx);
+                        targetCtx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+                        targetCtx.lineWidth = Math.max(2, 3 * resScale);
+                        targetCtx.stroke();
+                        targetCtx.restore();
+                    }
+                }
+            });
+
+            // Ausgewähltes Feld ganz oben hervorheben (nur Vorschau)
+            if (!isExport && state.selectedIndex >= 0) {
+                const tile = state.tiles[state.selectedIndex];
+                const rect = getTileRect(tile, metrics);
+                targetCtx.save();
+                roundedRectPath(targetCtx, rect.x, rect.y, rect.w, rect.h, radiusPx);
+                targetCtx.strokeStyle = '#f43f5e';
+                targetCtx.lineWidth = Math.max(3, 4.5 * resScale);
+                targetCtx.stroke();
+                targetCtx.restore();
+            }
+
+            // 5. Desktop-Hilfslinien (nur Vorschau)
+            if (!isExport && state.showDesktopGuides) {
+                targetCtx.save();
+                // Windows-Taskleiste unten (~4.5% der Höhe)
+                const taskH = h * 0.045;
+                targetCtx.fillStyle = 'rgba(15, 15, 20, 0.65)';
+                targetCtx.fillRect(0, h - taskH, w, taskH);
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                targetCtx.font = `500 ${Math.max(10, 12 * resScale)}px Inter, sans-serif`;
+                targetCtx.textAlign = 'center';
+                targetCtx.textBaseline = 'middle';
+                targetCtx.fillText('Windows-Taskleiste (Vorschau-Hilfslinie)', w / 2, h - taskH / 2);
+
+                // Icon-Spalte links
+                const iconSize = 36 * resScale;
+                const iconGap = 24 * resScale;
+                const startX = 24 * resScale;
+                const startY = 24 * resScale;
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                targetCtx.lineWidth = 1;
+                for (let i = 0; i < 6; i++) {
+                    const iy = startY + i * (iconSize + iconGap);
+                    if (iy + iconSize > h - taskH - 10) break;
+                    roundedRectPath(targetCtx, startX, iy, iconSize, iconSize, 6 * resScale);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                }
+                targetCtx.restore();
+            }
+
+            targetCtx.restore();
+        }
+
+        /** Passt die Vorschau-Canvas-Größe an den Container an (unter Beibehaltung des Ziel-Seitenverhältnisses) */
+        function resizePreviewCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const availW = Math.max(200, rect.width - 16);
+            const availH = Math.max(150, rect.height - 16);
+            const aspect = state.targetW / state.targetH;
+
+            let cw = availW;
+            let ch = cw / aspect;
+            if (ch > availH) {
+                ch = availH;
+                cw = ch * aspect;
+            }
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.style.width = `${Math.floor(cw)}px`;
+            canvas.style.height = `${Math.floor(ch)}px`;
+            canvas.width = Math.floor(cw * dpr);
+            canvas.height = Math.floor(ch * dpr);
+
+            requestRender();
+        }
+
+        function requestRender() {
+            renderCollage(ctx, canvas.width, canvas.height, false);
+        }
+
+        // =========================================================================
+        // 3. FOTO-UPLOAD, INTELLIGENTE ZUORDNUNG & AKTIONEN
+        // =========================================================================
+
+        function loadImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => resolve({ img, fileName: file.name, imgId: nextImgUid++ });
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /** Verteilt mehrere hochgeladene Fotos intelligent nach Seitenverhältnis */
+        async function handleMultipleFiles(fileList) {
+            const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            if (files.length === 0) return;
+
+            showToast(`${files.length} Foto(s) werden geladen...`, 'info');
+            const loaded = [];
+            for (const f of files) {
+                try {
+                    loaded.push(await loadImageFile(f));
+                } catch (err) {
+                    console.error('Fehler beim Laden:', f.name, err);
+                }
+            }
+            if (loaded.length === 0) return;
+
+            // Nach Seitenverhältnis sortieren: breite Querformate zuerst
+            loaded.sort((a, b) => (b.img.naturalWidth / b.img.naturalHeight) - (a.img.naturalWidth / a.img.naturalHeight));
+
+            // Freie große und freie kleine Felder sammeln
+            const freeLarge = state.tiles.filter(t => !t.img && t.isLarge);
+            const freeSmall = state.tiles.filter(t => !t.img && !t.isLarge);
+
+            // Falls weniger freie Felder als Bilder, ggf. auch alle Felder auffüllen
+            let assignedCount = 0;
+            for (const item of loaded) {
+                const ratio = item.img.naturalWidth / item.img.naturalHeight;
+                let targetTile = null;
+
+                if (ratio >= 1.15) {
+                    // Querformat bevorzugt in große Felder
+                    targetTile = freeLarge.shift() || freeSmall.shift();
+                } else {
+                    // Quadrat/Hochformat bevorzugt in kleine Felder
+                    targetTile = freeSmall.shift() || freeLarge.shift();
+                }
+
+                if (targetTile) {
+                    assignImageToTile(targetTile, item);
+                    assignedCount++;
+                }
+            }
+
+            updateUI();
+            requestRender();
+            showToast(`${assignedCount} Foto(s) intelligent platziert!`, 'success');
+        }
+
+        function assignImageToTile(tile, item) {
+            tile.img = item.img;
+            tile.imgId = item.imgId;
+            tile.fileName = item.fileName;
+            tile.zoom = 1.0;
+            tile.panX = 0;
+            tile.panY = 0;
+            tile.rotation = 0;
+        }
+
+        /** Füllt leere Felder mit vorhandenen Fotos auf, ohne direkte Nachbarschafts-Doppelungen */
+        function autoFillEmptyTiles() {
+            const pool = [];
+            const seenIds = new Set();
+            for (const t of state.tiles) {
+                if (t.img && !seenIds.has(t.imgId)) {
+                    seenIds.add(t.imgId);
+                    pool.push({ img: t.img, imgId: t.imgId, fileName: t.fileName });
+                }
+            }
+
+            if (pool.length === 0) {
+                showToast('Lade zuerst mindestens ein Foto hoch.', 'warn');
+                return;
+            }
+
+            const emptyTiles = state.tiles.filter(t => !t.img);
+            if (emptyTiles.length === 0) {
+                showToast('Alle 27 Felder sind bereits belegt!', 'info');
+                return;
+            }
+
+            // Zähle wie oft jedes Bild schon genutzt wird, um fair zu verteilen
+            const usageCount = new Map();
+            pool.forEach(p => usageCount.set(p.imgId, 0));
+            state.tiles.forEach(t => {
+                if (t.imgId && usageCount.has(t.imgId)) {
+                    usageCount.set(t.imgId, usageCount.get(t.imgId) + 1);
+                }
+            });
+
+            for (const tile of emptyTiles) {
+                // Nachbar-Bild-IDs ermitteln
+                const neighborIds = new Set();
+                for (const other of state.tiles) {
+                    if (other.id !== tile.id && other.imgId && areNeighbors(tile, other)) {
+                        neighborIds.add(other.imgId);
+                    }
+                }
+
+                // Kandidaten ohne Nachbarschafts-Konflikt bevorzugen, sortiert nach geringster Nutzung
+                let candidates = pool.filter(p => !neighborIds.has(p.imgId));
+                if (candidates.length === 0) candidates = [...pool];
+                candidates.sort((a, b) => (usageCount.get(a.imgId) - usageCount.get(b.imgId)) || (Math.random() - 0.5));
+
+                const chosen = candidates[0];
+                assignImageToTile(tile, chosen);
+                usageCount.set(chosen.imgId, usageCount.get(chosen.imgId) + 1);
+            }
+
+            updateUI();
+            requestRender();
+            showToast(`${emptyTiles.length} leere Felder automatisch aufgefüllt!`, 'success');
+        }
+
+        /** Mischt alle belegten Felder zufällig neu */
+        function shuffleTiles() {
+            const filled = state.tiles.filter(t => t.img);
+            if (filled.length < 2) {
+                showToast('Mindestens 2 Fotos zum Mischen nötig.', 'warn');
+                return;
+            }
+            const items = filled.map(t => ({
+                img: t.img, imgId: t.imgId, fileName: t.fileName,
+                zoom: t.zoom, panX: t.panX, panY: t.panY, rotation: t.rotation
+            }));
+
+            // Fisher-Yates Shuffle
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+
+            filled.forEach((tile, idx) => {
+                Object.assign(tile, items[idx]);
+            });
+
+            updateUI();
+            requestRender();
+            showToast('Fotos neu gemischt!', 'success');
+        }
+
+        // =========================================================================
+        // 4. CANVAS-INTERAKTION (Klick, Drag/Pan, Mausrad/Zoom, Doppelklick)
+        // =========================================================================
+
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function hitTestTile(cx, cy) {
+            const metrics = getGridMetrics(canvas.width, canvas.height);
+            for (let i = state.tiles.length - 1; i >= 0; i--) {
+                const r = getTileRect(state.tiles[i], metrics);
+                if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            const hitIdx = hitTestTile(x, y);
+
+            // Tauschen-Modus aktiv?
+            if (state.swapMode) {
+                if (hitIdx >= 0 && hitIdx !== state.selectedIndex) {
+                    const a = state.tiles[state.selectedIndex];
+                    const b = state.tiles[hitIdx];
+                    const temp = { img: a.img, imgId: a.imgId, fileName: a.fileName, zoom: a.zoom, panX: a.panX, panY: a.panY, rotation: a.rotation };
+                    Object.assign(a, { img: b.img, imgId: b.imgId, fileName: b.fileName, zoom: b.zoom, panX: b.panX, panY: b.panY, rotation: b.rotation });
+                    Object.assign(b, temp);
+                    state.selectedIndex = hitIdx;
+                    exitSwapMode();
+                    updateUI();
+                    requestRender();
+                    showToast(`Feld #${a.id} und #${b.id} getauscht!`, 'success');
+                } else {
+                    exitSwapMode();
+                }
+                return;
+            }
+
+            state.selectedIndex = hitIdx;
+            updateUI();
+            requestRender();
+
+            if (hitIdx >= 0 && state.tiles[hitIdx].img) {
+                isDragging = true;
+                dragStartX = x;
+                dragStartY = y;
+                dragInitialPanX = state.tiles[hitIdx].panX;
+                dragInitialPanY = state.tiles[hitIdx].panY;
+                canvas.setPointerCapture(e.pointerId);
+                canvas.style.cursor = 'grabbing';
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+
+            if (isDragging && state.selectedIndex >= 0) {
+                const tile = state.tiles[state.selectedIndex];
+                const metrics = getGridMetrics(canvas.width, canvas.height);
+                const rect = getTileRect(tile, metrics);
+                const dm = getImageDrawMetrics(tile, rect);
+
+                const dx = x - dragStartX;
+                const dy = y - dragStartY;
+
+                if (dm.maxOffsetX > 0) {
+                    tile.panX = Math.max(-1, Math.min(1, dragInitialPanX + dx / dm.maxOffsetX));
+                }
+                if (dm.maxOffsetY > 0) {
+                    tile.panY = Math.max(-1, Math.min(1, dragInitialPanY + dy / dm.maxOffsetY));
+                }
+                requestRender();
+                return;
+            }
+
+            const hitIdx = hitTestTile(x, y);
+            if (hitIdx !== state.hoveredIndex) {
+                state.hoveredIndex = hitIdx;
+                canvas.style.cursor = hitIdx >= 0 ? (state.tiles[hitIdx].img ? 'grab' : 'pointer') : 'default';
+                requestRender();
+            }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (isDragging) {
+                isDragging = false;
+                canvas.releasePointerCapture(e.pointerId);
+                canvas.style.cursor = 'grab';
+            }
+        });
+
+        canvas.addEventListener('dblclick', (e) => {
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            const hitIdx = hitTestTile(x, y);
+            if (hitIdx >= 0) {
+                state.selectedIndex = hitIdx;
+                updateUI();
+                singleFileInput.click();
+            }
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            if (state.selectedIndex < 0) return;
+            const tile = state.tiles[state.selectedIndex];
+            if (!tile.img) return;
+
+            const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+            if (hitTestTile(x, y) !== state.selectedIndex) return;
+
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.1 : -0.1;
+            tile.zoom = Math.max(1.0, Math.min(3.5, Math.round((tile.zoom + delta) * 100) / 100));
+            updateUI();
+            requestRender();
+        }, { passive: false });
+
+        // =========================================================================
+        // 5. EXPORT-LOGIK (Verlustfreies PNG / 95% JPG)
+        // =========================================================================
+
+        function triggerExport(format) {
+            state.pendingExportFormat = format;
+            const emptyCount = state.tiles.filter(t => !t.img).length;
+            if (emptyCount > 0) {
+                document.getElementById('modalEmptyCount').textContent = emptyCount;
+                document.getElementById('exportModal').classList.remove('hidden');
+            } else {
+                executeExport(format);
+            }
+        }
+
+        function executeExport(format) {
+            showToast(`Rendere ${state.targetW} × ${state.targetH} Wallpaper...`, 'info');
+            setTimeout(() => {
+                try {
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = state.targetW;
+                    offCanvas.height = state.targetH;
+                    const offCtx = offCanvas.getContext('2d');
+
+                    renderCollage(offCtx, state.targetW, state.targetH, true);
+
+                    const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                    const quality = format === 'jpg' ? 0.95 : undefined;
+                    const dataUrl = offCanvas.toDataURL(mime, quality);
+
+                    const link = document.createElement('a');
+                    link.download = `Herz-Wallpaper_${state.targetW}x${state.targetH}.${format}`;
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showToast(`Wallpaper erfolgreich als ${format.toUpperCase()} gespeichert!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Fehler beim Exportieren.', 'warn');
+                }
+            }, 60);
+        }
+
+        // =========================================================================
+        // 6. UI-SYNCHRONISATION & EVENT-LISTENER
+        // =========================================================================
+
+        function updateUI() {
+            const filled = state.tiles.filter(t => t.img).length;
+            document.getElementById('filledCount').textContent = filled;
+            const dot = document.getElementById('statusDot');
+            dot.className = `w-2 h-2 rounded-full ${filled === 27 ? 'bg-emerald-400' : (filled > 0 ? 'bg-amber-400' : 'bg-zinc-500')}`;
+            document.getElementById('resBadge').textContent = `${state.targetW} × ${state.targetH}`;
+
+            // Ausgewähltes Feld
+            const hint = document.getElementById('noSelectionHint');
+            const controls = document.getElementById('tileControls');
+            const badge = document.getElementById('selectedBadge');
+
+            if (state.selectedIndex >= 0) {
+                const tile = state.tiles[state.selectedIndex];
+                hint.classList.add('hidden');
+                controls.classList.remove('hidden');
+                badge.textContent = `Feld #${tile.id}`;
+                badge.className = 'text-[11px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded';
+
+                document.getElementById('tileFileName').textContent = tile.img ? tile.fileName : 'Noch kein Foto';
+                document.getElementById('tileTypeLabel').textContent = tile.isLarge ? 'Groß' : 'Klein';
+                document.getElementById('tileZoom').value = tile.zoom;
+                document.getElementById('tileZoom').disabled = !tile.img;
+                document.getElementById('tileZoomVal').textContent = `${tile.zoom.toFixed(2)}×`;
+            } else {
+                hint.classList.remove('hidden');
+                controls.classList.add('hidden');
+                badge.textContent = 'Keins gewählt';
+                badge.className = 'text-[11px] font-mono bg-studio-800 text-zinc-400 px-2 py-0.5 rounded';
+            }
+        }
+
+        function exitSwapMode() {
+            state.swapMode = false;
+            document.getElementById('swapBanner').classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+            icon.className = `w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : (type === 'warn' ? 'bg-amber-400' : 'bg-sky-400')}`;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Tabs umschalten
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('border-rose-500', 'text-white');
+                    b.classList.add('border-transparent', 'text-zinc-400');
+                });
+                btn.classList.add('border-rose-500', 'text-white');
+                btn.classList.remove('border-transparent', 'text-zinc-400');
+
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+            });
+        });
+
+        // Upload-Buttons
+        document.getElementById('btnTopUpload').addEventListener('click', () => multiFileInput.click());
+        document.getElementById('btnBulkUpload').addEventListener('click', () => multiFileInput.click());
+        multiFileInput.addEventListener('change', (e) => {
+            handleMultipleFiles(e.target.files);
+            e.target.value = '';
+        });
+
+        singleFileInput.addEventListener('change', async (e) => {
+            if (e.target.files[0] && state.selectedIndex >= 0) {
+                const item = await loadImageFile(e.target.files[0]);
+                assignImageToTile(state.tiles[state.selectedIndex], item);
+                updateUI();
+                requestRender();
+                showToast(`Foto in Feld #${state.tiles[state.selectedIndex].id} geladen!`, 'success');
+            }
+            e.target.value = '';
+        });
+
+        // Drag & Drop auf Arbeitsfläche
+        const workspace = document.getElementById('workspace');
+        const dropOverlay = document.getElementById('dropOverlay');
+        let dragCounter = 0;
+
+        workspace.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dropOverlay.classList.remove('hidden');
+        });
+        workspace.addEventListener('dragover', (e) => e.preventDefault());
+        workspace.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                dropOverlay.classList.add('hidden');
+            }
+        });
+        workspace.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dropOverlay.classList.add('hidden');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleMultipleFiles(e.dataTransfer.files);
+            }
+        });
+
+        // Foto-Aktionen
+        document.getElementById('btnAutoFill').addEventListener('click', autoFillEmptyTiles);
+        document.getElementById('btnShuffle').addEventListener('click', shuffleTiles);
+        document.getElementById('btnClearAll').addEventListener('click', () => {
+            state.tiles.forEach(t => { t.img = null; t.imgId = null; t.fileName = ''; t.zoom = 1; t.panX = 0; t.panY = 0; t.rotation = 0; });
+            state.selectedIndex = -1;
+            updateUI();
+            requestRender();
+            showToast('Alle Felder geleert.', 'info');
+        });
+
+        // Einzel-Feld-Steuerung
+        document.getElementById('tileZoom').addEventListener('input', (e) => {
+            if (state.selectedIndex < 0) return;
+            state.tiles[state.selectedIndex].zoom = parseFloat(e.target.value);
+            document.getElementById('tileZoomVal').textContent = `${state.tiles[state.selectedIndex].zoom.toFixed(2)}×`;
+            requestRender();
+        });
+        document.getElementById('btnTileReplace').addEventListener('click', () => singleFileInput.click());
+        document.getElementById('btnTileSwap').addEventListener('click', () => {
+            if (state.selectedIndex < 0) return;
+            state.swapMode = true;
+            document.getElementById('swapSourceNum').textContent = state.tiles[state.selectedIndex].id;
+            document.getElementById('swapBanner').classList.remove('hidden');
+        });
+        document.getElementById('btnCancelSwap').addEventListener('click', exitSwapMode);
+        document.getElementById('btnTileRotate').addEventListener('click', () => {
+            if (state.selectedIndex < 0 || !state.tiles[state.selectedIndex].img) return;
+            state.tiles[state.selectedIndex].rotation = (state.tiles[state.selectedIndex].rotation + 90) % 360;
+            requestRender();
+        });
+        document.getElementById('btnTileReset').addEventListener('click', () => {
+            if (state.selectedIndex < 0) return;
+            const t = state.tiles[state.selectedIndex];
+            t.zoom = 1.0; t.panX = 0; t.panY = 0; t.rotation = 0;
+            updateUI();
+            requestRender();
+        });
+        document.getElementById('btnTileClear').addEventListener('click', () => {
+            if (state.selectedIndex < 0) return;
+            const t = state.tiles[state.selectedIndex];
+            t.img = null; t.imgId = null; t.fileName = ''; t.zoom = 1; t.panX = 0; t.panY = 0; t.rotation = 0;
+            updateUI();
+            requestRender();
+        });
+
+        // Design-Einstellungen
+        document.querySelectorAll('.preset-swatch').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.bgColorInner = btn.dataset.inner;
+                state.bgColorOuter = btn.dataset.outer;
+                document.getElementById('bgColorInner').value = state.bgColorInner;
+                document.getElementById('bgColorOuter').value = state.bgColorOuter;
+                document.querySelectorAll('.preset-swatch span:first-child').forEach(s => {
+                    s.classList.remove('ring-2', 'ring-rose-500');
+                    s.classList.add('ring-1', 'ring-studio-600');
+                });
+                btn.querySelector('span:first-child').classList.add('ring-2', 'ring-rose-500');
+                requestRender();
+            });
+        });
+
+        document.getElementById('bgColorInner').addEventListener('input', (e) => { state.bgColorInner = e.target.value; requestRender(); });
+        document.getElementById('bgColorOuter').addEventListener('input', (e) => { state.bgColorOuter = e.target.value; requestRender(); });
+        document.getElementById('bgPatternEnabled').addEventListener('change', (e) => { state.bgPatternEnabled = e.target.checked; requestRender(); });
+        document.getElementById('bgPatternOpacity').addEventListener('input', (e) => {
+            state.bgPatternOpacity = parseInt(e.target.value, 10) / 100;
+            document.getElementById('bgPatternOpacityVal').textContent = `${e.target.value}%`;
+            requestRender();
+        });
+
+        // Eigenes Hintergrundbild
+        document.getElementById('btnUploadBg').addEventListener('click', () => bgFileInput.click());
+        bgFileInput.addEventListener('change', async (e) => {
+            if (e.target.files[0]) {
+                const item = await loadImageFile(e.target.files[0]);
+                state.bgImage = item.img;
+                document.getElementById('btnRemoveBg').classList.remove('hidden');
+                document.getElementById('bgImageControls').classList.remove('hidden');
+                requestRender();
+                showToast('Hintergrundbild geladen!', 'success');
+            }
+            e.target.value = '';
+        });
+        document.getElementById('btnRemoveBg').addEventListener('click', () => {
+            state.bgImage = null;
+            document.getElementById('btnRemoveBg').classList.add('hidden');
+            document.getElementById('bgImageControls').classList.add('hidden');
+            requestRender();
+        });
+        document.getElementById('bgBlur').addEventListener('input', (e) => {
+            state.bgBlur = parseInt(e.target.value, 10);
+            document.getElementById('bgBlurVal').textContent = `${state.bgBlur} px`;
+            requestRender();
+        });
+        document.getElementById('bgDarken').addEventListener('input', (e) => {
+            state.bgDarken = parseInt(e.target.value, 10) / 100;
+            document.getElementById('bgDarkenVal').textContent = `${e.target.value}%`;
+            requestRender();
+        });
+
+        // Rahmen & Schatten
+        document.getElementById('frameColor').addEventListener('input', (e) => { state.frameColor = e.target.value; requestRender(); });
+        document.getElementById('frameWidth').addEventListener('input', (e) => {
+            state.frameWidth = parseFloat(e.target.value);
+            document.getElementById('frameWidthVal').textContent = `${state.frameWidth} px`;
+            requestRender();
+        });
+        document.getElementById('shadowStrength').addEventListener('input', (e) => {
+            state.shadowStrength = parseInt(e.target.value, 10) / 100;
+            document.getElementById('shadowStrengthVal').textContent = `${e.target.value}%`;
+            requestRender();
+        });
+        document.getElementById('borderRadius').addEventListener('input', (e) => {
+            state.borderRadius = parseInt(e.target.value, 10);
+            document.getElementById('borderRadiusVal').textContent = `${state.borderRadius} px`;
+            requestRender();
+        });
+
+        // Layout & Auflösung
+        document.getElementById('resolutionSelect').addEventListener('change', (e) => {
+            const [w, h] = e.target.value.split('x').map(Number);
+            state.targetW = w;
+            state.targetH = h;
+            updateUI();
+            resizePreviewCanvas();
+        });
+        document.getElementById('heartScale').addEventListener('input', (e) => {
+            state.heartScale = parseInt(e.target.value, 10) / 100;
+            document.getElementById('heartScaleVal').textContent = `${e.target.value}%`;
+            requestRender();
+        });
+        document.getElementById('verticalOffset').addEventListener('input', (e) => {
+            state.verticalOffset = parseFloat(e.target.value) / 100;
+            document.getElementById('verticalOffsetVal').textContent = `${e.target.value}%`;
+            requestRender();
+        });
+        document.getElementById('showDesktopGuides').addEventListener('change', (e) => {
+            state.showDesktopGuides = e.target.checked;
+            requestRender();
+        });
+
+        // Export-Buttons & Modal
+        document.getElementById('btnExportPNG').addEventListener('click', () => triggerExport('png'));
+        document.getElementById('btnExportJPG').addEventListener('click', () => triggerExport('jpg'));
+        document.getElementById('btnExportPNGSide').addEventListener('click', () => triggerExport('png'));
+        document.getElementById('btnExportJPGSide').addEventListener('click', () => triggerExport('jpg'));
+
+        document.getElementById('modalBtnAutoFill').addEventListener('click', () => {
+            document.getElementById('exportModal').classList.add('hidden');
+            autoFillEmptyTiles();
+        });
+        document.getElementById('modalBtnExportAnyway').addEventListener('click', () => {
+            document.getElementById('exportModal').classList.add('hidden');
+            executeExport(state.pendingExportFormat);
+        });
+        document.getElementById('modalBtnCancel').addEventListener('click', () => {
+            document.getElementById('exportModal').classList.add('hidden');
+        });
+
+        // Initialisierung
+        window.addEventListener('resize', resizePreviewCanvas);
+        window.onload = () => {
+            updateUI();
+            resizePreviewCanvas();
+        };
+    </script>
+</body>
+</html>
