@@ -1,4 +1,22 @@
-# Herzcollage-Wallpaper-Studio
+<div align="center">
+
+   <h1>Herzcollage-Wallpaper-Studio</h1>
+
+  <!-- Status-Badges -->
+  <p>
+    <a href="https://github.com/ridsnake/Herz-Collage/releases/latest">
+      <img src="https://img.shields.io/github/v/release/ridsnake/Herz-Collage?color=e05d44" alt="Release" />
+    </a>
+        <img src="https://img.shields.io/github/downloads/ridsnake/Herz-Collage/total?color=4c1" alt="Downloads"/>
+  </p>
+
+  <!-- Download-Buttons -->
+  <p>
+    <a href="https://github.com/ridsnake/Herz-Collage/releases/latest">
+      <img src="https://img.shields.io/badge/Download%20for-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
+   </p>
+</div>
+
 
 Ein kleines Tool, um eigene Fotos in eine 27-Felder-Herzcollage (12 große Querformat-Felder, 15 kleine Quadrate) für Desktop- (16:9) und Smartphone-Hintergründe (9:16) umzuwandeln.
 
