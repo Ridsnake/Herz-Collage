@@ -1,5 +1,4 @@
-# ❤️ Herz-Wallpaper-Studio (16:9)
-
+# ❤️ Herz-Wallpaper-Studio (16:9) - Hobby Projekt
 Ein kostenloses, interaktives Browser-Tool, mit dem du deine eigenen Fotos in wenigen Minuten in eine präzise **27-Felder-Herzcollage im 16:9-Format** für deinen Desktop-Hintergrund verwandelst – komplett ohne Installation, Anmeldung oder Wasserzeichen.
 
 👉 **[Jetzt direkt im Browser starten](https://ridsnake.github.io/Herz-Collage/)**
